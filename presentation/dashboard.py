@@ -162,6 +162,8 @@ class Dashboard:
 
     def create_dashboard_content(self):
 
+        self.device_buttons = {}
+
         self.device_status_labels = {}
 
         self.content = ctk.CTkScrollableFrame(
@@ -444,9 +446,7 @@ class Dashboard:
 
     def create_device_buttons(self, parent, device):
 
-        # ---------------------------------------------
-        # Switchable devices
-        # ---------------------------------------------
+        self.device_buttons[device.device_id] = {}
 
         if isinstance(device, Switchable):
 
@@ -456,11 +456,7 @@ class Dashboard:
                 width=70,
                 command=lambda: self.turn_on(device)
             )
-
-            on_button.pack(
-                side="right",
-                padx=5
-            )
+            on_button.pack(side="right", padx=5)
 
             off_button = ctk.CTkButton(
                 parent,
@@ -468,11 +464,49 @@ class Dashboard:
                 width=70,
                 command=lambda: self.turn_off(device)
             )
+            off_button.pack(side="right", padx=5)
 
-            off_button.pack(
-                side="right",
-                padx=5
+            self.device_buttons[device.device_id]["on"] = on_button
+            self.device_buttons[device.device_id]["off"] = off_button
+
+        if isinstance(device, Openable):
+
+            open_button = ctk.CTkButton(
+                parent,
+                text="OPEN",
+                width=80,
+                command=lambda: self.open(device)
             )
+            open_button.pack(side="right", padx=5)
+
+            close_button = ctk.CTkButton(
+                parent,
+                text="CLOSE",
+                width=80,
+                command=lambda: self.close(device)
+            )
+            close_button.pack(side="right", padx=5)
+
+            self.device_buttons[device.device_id]["open"] = open_button
+            self.device_buttons[device.device_id]["close"] = close_button
+
+        if isinstance(device, TemperatureControllable):
+
+            minus_button = ctk.CTkButton(
+                parent,
+                text="−",
+                width=35,
+                command=lambda: self.change_temperature(device, -1)
+            )
+            minus_button.pack(side="right", padx=3)
+
+            plus_button = ctk.CTkButton(
+                parent,
+                text="+",
+                width=35,
+                command=lambda: self.change_temperature(device, 1)
+            )
+            plus_button.pack(side="right", padx=3)
 
         # ---------------------------------------------
         # Openable devices
@@ -534,7 +568,32 @@ class Dashboard:
                 padx=3
             )
 
+    def update_device_buttons(self, device):
 
+        buttons = self.device_buttons.get(device.device_id)
+
+        if not buttons:
+            return
+
+        status = self.device_service.get_status(device)
+
+        if isinstance(device, Switchable):
+
+            if status.startswith("ON"):
+                buttons["on"].configure(state="disabled")
+                buttons["off"].configure(state="normal")
+            else:
+                buttons["on"].configure(state="normal")
+                buttons["off"].configure(state="disabled")
+
+        if isinstance(device, Openable):
+
+            if status == "OPEN":
+                buttons["open"].configure(state="disabled")
+                buttons["close"].configure(state="normal")
+            else:
+                buttons["open"].configure(state="normal")
+                buttons["close"].configure(state="disabled")
     # --------------------------------------------------
     # REFRESH DASHBOARD
     # --------------------------------------------------
@@ -603,22 +662,24 @@ class Dashboard:
     # --------------------------------------------------
 
     def update_device_status(self, device):
-
+    
         status_text = self.device_service.get_status(device)
-
+    
         status_label = self.device_status_labels[
             device.device_id
         ]
-
+    
         status_color = self.get_status_color(
             device,
             status_text
         )
-
+    
         status_label.configure(
             text=f"●  {status_text}",
             text_color=status_color
         )
+    
+        self.update_device_buttons(device)
     
     def turn_on(self, device):
         

@@ -309,7 +309,7 @@ class Dashboard:
                 room_card,
                 text=f"🏠  {room.name}",
                 font=ctk.CTkFont(
-                    size=19,
+                    size=20,
                     weight="bold"
                 )
             )
@@ -318,6 +318,18 @@ class Dashboard:
                 anchor="w",
                 padx=20,
                 pady=(15, 10)
+            )
+
+            room_separator = ctk.CTkFrame(
+                room_card,
+                height=2,
+                fg_color="gray25"
+            )
+            
+            room_separator.pack(
+                fill="x",
+                padx=20,
+                pady=(0, 10)
             )
 
             # If the room has no devices

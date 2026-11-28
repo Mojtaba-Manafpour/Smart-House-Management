@@ -347,22 +347,19 @@ class Dashboard:
     # --------------------------------------------------
 
     def create_device_card(self, parent, device):
-
+    
         card = ctk.CTkFrame(
             parent,
-            corner_radius=10
+            corner_radius=12
         )
-
+    
         card.pack(
             fill="x",
             padx=15,
-            pady=5
+            pady=6
         )
-
-        # ---------------------------------------------
+    
         # Device icon
-        # ---------------------------------------------
-
         if "Light" in device.name:
             icon = "💡"
         elif "Door" in device.name:
@@ -373,76 +370,105 @@ class Dashboard:
             icon = "❄"
         else:
             icon = "⚙"
-
+    
         icon_label = ctk.CTkLabel(
             card,
             text=icon,
-            font=ctk.CTkFont(size=24)
+            font=ctk.CTkFont(size=25)
         )
-
+    
         icon_label.pack(
             side="left",
-            padx=(15, 5),
+            padx=(15, 8),
             pady=15
         )
-
-        # ---------------------------------------------
-        # Device name
-        # ---------------------------------------------
-
-        name = ctk.CTkLabel(
+    
+        # Device information
+        info_frame = ctk.CTkFrame(
             card,
+            fg_color="transparent"
+        )
+    
+        info_frame.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=5,
+            pady=10
+        )
+    
+        name = ctk.CTkLabel(
+            info_frame,
             text=device.name,
             font=ctk.CTkFont(
                 size=16,
                 weight="bold"
             )
         )
-
+    
         name.pack(
-            side="left",
-            padx=10
+            anchor="w"
         )
-
-        # ---------------------------------------------
+    
         # Status
-        # ---------------------------------------------
-
         status_text = self.device_service.get_status(device)
-
+    
         status_color = self.get_status_color(
             device,
             status_text
         )
-
-        self.device_status_labels[device.device_id] = ctk.CTkLabel(
-            card,
+    
+        status_label = ctk.CTkLabel(
+            info_frame,
             text=f"●  {status_text}",
             font=ctk.CTkFont(
-            size=14,
-            weight="bold"
+                size=14,
+                weight="bold"
             ),
-        text_color=status_color
+            text_color=status_color
         )
-
-        self.device_status_labels[device.device_id].pack(
-        side="left",
-        padx=20
+    
+        status_label.pack(
+            anchor="w",
+            pady=(3, 0)
         )
-
-        # ---------------------------------------------
-        # Controls
-        # ---------------------------------------------
-
-        self.create_device_buttons(
+    
+        self.device_status_labels[
+            device.device_id
+        ] = status_label
+    
+        # Separator
+        separator = ctk.CTkFrame(
             card,
+            width=2,
+            height=40
+        )
+    
+        separator.pack(
+            side="right",
+            padx=10,
+            pady=10
+        )
+    
+        # Controls
+        controls_frame = ctk.CTkFrame(
+            card,
+            fg_color="transparent"
+        )
+    
+        controls_frame.pack(
+            side="right",
+            padx=(5, 15),
+            pady=10
+        )
+    
+        self.create_device_buttons(
+            controls_frame,
             device
         )
-
-
-    # --------------------------------------------------
-    # DEVICE BUTTONS
-    # --------------------------------------------------
+        # --------------------------------------------------
+        # DEVICE BUTTONS
+        # --------------------------------------------------
 
     def create_device_buttons(self, parent, device):
 

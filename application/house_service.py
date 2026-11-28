@@ -36,3 +36,9 @@ class HouseService:
 
     def remove_room(self, room):
         self.house.remove_room(room)
+
+    def add_device(self, room, device):
+        room.add_device(device)
+
+    def remove_device(self, room, device):
+        room.remove_device(device)

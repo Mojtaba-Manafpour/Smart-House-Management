@@ -365,6 +365,19 @@ class Dashboard:
                 pady=(0, 10)
             )
 
+            add_device_button = ctk.CTkButton(
+                room_header,
+                text="+  Add Device",
+                width=110,
+                height=30,
+                command=lambda r=room: self.show_add_device_dialog(r)
+            )
+
+            add_device_button.pack(
+                side="right",
+                padx=(0, 5)
+            )
+
             # If the room has no devices
             if not room.devices:
 
@@ -386,6 +399,7 @@ class Dashboard:
                     room_card,
                     device
                 )
+
 
     def remove_room(self, room):
 
@@ -462,7 +476,161 @@ class Dashboard:
         add_button.pack(
             pady=15
         )
-    
+
+    def show_add_device_dialog(self, room):
+
+        dialog = ctk.CTkToplevel(self.app)
+
+        dialog.title("Add Device")
+        dialog.geometry("450x420")
+        dialog.resizable(False, False)
+
+        title = ctk.CTkLabel(
+            dialog,
+            text=f"Add Device to {room.name}",
+            font=ctk.CTkFont(
+                size=22,
+                weight="bold"
+            )
+        )
+
+        title.pack(
+            pady=(25, 20)
+        )
+
+        # Device name
+        name_entry = ctk.CTkEntry(
+            dialog,
+            width=300,
+            placeholder_text="Device name"
+        )
+
+        name_entry.pack(
+            pady=10
+        )
+
+        # Device type
+        type_label = ctk.CTkLabel(
+            dialog,
+            text="Device Type"
+        )
+
+        type_label.pack(
+            pady=(10, 5)
+        )
+
+        device_type = ctk.CTkOptionMenu(
+            dialog,
+            width=300,
+            values=[
+                "Light",
+                "Door",
+                "Temperature Sensor",
+                "Fridge"
+            ]
+        )
+
+        device_type.pack(
+            pady=5
+        )
+
+        # Temperature
+        temperature_entry = ctk.CTkEntry(
+            dialog,
+            width=300,
+            placeholder_text="Initial temperature"
+        )
+
+        temperature_entry.pack(
+            pady=15
+        )
+
+        def add_device():
+
+            device_name = name_entry.get().strip()
+            selected_type = device_type.get()
+
+            if not device_name:
+                return
+
+            devices = self.house_service.get_all_devices()
+
+            device_id = max(
+                [device.device_id for device in devices],
+                default=0
+            ) + 1
+
+            if selected_type == "Light":
+
+                from domain.devices.light import Light
+
+                device = Light(
+                    device_id,
+                    device_name
+                )
+
+            elif selected_type == "Door":
+
+                from domain.devices.door import Door
+
+                device = Door(
+                    device_id,
+                    device_name
+                )
+
+            elif selected_type == "Temperature Sensor":
+
+                from domain.devices.temperature import TemperatureSensor
+
+                try:
+                    temperature = float(
+                        temperature_entry.get()
+                    )
+                except ValueError:
+                    return
+
+                device = TemperatureSensor(
+                    device_id,
+                    device_name,
+                    temperature
+                )
+
+            elif selected_type == "Fridge":
+
+                from domain.devices.fridge import Fridge
+
+                try:
+                    temperature = float(
+                        temperature_entry.get()
+                    )
+                except ValueError:
+                    return
+
+                device = Fridge(
+                    device_id,
+                    device_name,
+                    temperature
+                )
+
+            self.house_service.add_device(
+                room,
+                device
+            )
+
+            dialog.destroy()
+
+            self.refresh_dashboard()
+
+        add_button = ctk.CTkButton(
+            dialog,
+            text="Add Device",
+            width=140,
+            command=add_device
+        )
+
+        add_button.pack(
+            pady=20
+        )
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------
@@ -654,8 +822,6 @@ class Dashboard:
                 command=lambda: self.change_temperature(device, 1)
             )
             plus_button.pack(side="right", padx=3)
-
-        
 
     def update_device_buttons(self, device):
 

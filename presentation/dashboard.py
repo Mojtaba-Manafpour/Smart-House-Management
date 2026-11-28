@@ -278,20 +278,34 @@ class Dashboard:
 
     def create_rooms(self):
 
-        title = ctk.CTkLabel(
+        rooms_header = ctk.CTkFrame(
             self.content,
-            text="Rooms",
-            font=ctk.CTkFont(
-                size=22,
-                weight="bold"
-            )
+            fg_color="transparent"
         )
 
-        title.pack(
-            anchor="w",
+        rooms_header.pack(
+            fill="x",
             padx=10,
             pady=(10, 15)
         )
+
+        title = ctk.CTkLabel(
+            rooms_header,
+            text="Rooms",
+            font=ctk.CTkFont(size=22, weight="bold")
+        )
+
+        title.pack(side="left")
+
+        add_room_button = ctk.CTkButton(
+            rooms_header,
+            text="+  Add Room",
+            width=120,
+            command=self.show_add_room_dialog
+        )
+
+        add_room_button.pack(side="right")
+
 
         for room in self.house_service.get_rooms():
 
@@ -325,7 +339,7 @@ class Dashboard:
                 height=2,
                 fg_color="gray25"
             )
-            
+
             room_separator.pack(
                 fill="x",
                 padx=20,
@@ -354,6 +368,77 @@ class Dashboard:
                     device
                 )
 
+
+    def show_add_room_dialog(self):
+
+        dialog = ctk.CTkToplevel(self.app)
+
+        dialog.title("Add Room")
+        dialog.geometry("400x220")
+
+        dialog.resizable(False, False)
+
+        title = ctk.CTkLabel(
+            dialog,
+            text="Add New Room",
+            font=ctk.CTkFont(
+                size=22,
+                weight="bold"
+            )
+        )
+
+        title.pack(
+            pady=(25, 15)
+        )
+
+        name_entry = ctk.CTkEntry(
+            dialog,
+            width=280,
+            placeholder_text="Room name"
+        )
+
+        name_entry.pack(
+            pady=10
+        )
+
+        def add_room():
+
+            room_name = name_entry.get().strip()
+
+            if not room_name:
+                return
+
+            rooms = self.house_service.get_rooms()
+
+            room_id = max(
+                [room.room_id for room in rooms],
+                default=0
+            ) + 1
+
+            from domain.room import Room
+
+            room = Room(
+                room_id,
+                room_name
+            )
+
+            self.house_service.add_room(room)
+
+            dialog.destroy()
+
+            self.refresh_dashboard()
+
+        add_button = ctk.CTkButton(
+            dialog,
+            text="Add Room",
+            width=120,
+            command=add_room
+        )
+
+        add_button.pack(
+            pady=15
+        )
+    
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------

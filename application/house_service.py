@@ -30,3 +30,9 @@ class HouseService:
                 return room
 
         raise ValueError(f"Room with ID {room_id} was not found.")
+
+    def add_room(self, room):
+        self.house.add_room(room)
+
+    def remove_room(self, room):
+        self.house.remove_room(room)

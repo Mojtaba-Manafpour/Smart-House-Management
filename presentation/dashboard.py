@@ -319,20 +319,39 @@ class Dashboard:
                 pady=8
             )
 
-            room_title = ctk.CTkLabel(
+            room_header = ctk.CTkFrame(
                 room_card,
+                fg_color="transparent"
+            )
+            
+            room_header.pack(
+                fill="x",
+                padx=20,
+                pady=(15, 10)
+            )
+            
+            room_title = ctk.CTkLabel(
+                room_header,
                 text=f"🏠  {room.name}",
                 font=ctk.CTkFont(
                     size=20,
                     weight="bold"
                 )
             )
-
-            room_title.pack(
-                anchor="w",
-                padx=20,
-                pady=(15, 10)
+            
+            room_title.pack(side="left")
+            
+            remove_button = ctk.CTkButton(
+                room_header,
+                text="Remove Room",
+                width=110,
+                height=30,
+                fg_color="#8B3A3A",
+                hover_color="#A94442",
+                command=lambda r=room: self.remove_room(r)
             )
+
+            remove_button.pack(side="right")
 
             room_separator = ctk.CTkFrame(
                 room_card,
@@ -368,6 +387,11 @@ class Dashboard:
                     device
                 )
 
+    def remove_room(self, room):
+
+        self.house_service.remove_room(room)
+
+        self.refresh_dashboard()
 
     def show_add_room_dialog(self):
 

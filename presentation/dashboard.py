@@ -30,7 +30,6 @@ class Dashboard:
 
         self.app.mainloop()
 
-
     # --------------------------------------------------
     # MAIN LAYOUT
     # --------------------------------------------------
@@ -285,24 +284,24 @@ class Dashboard:
         ).pack(pady=20)
     
     def show_settings(self):
-    
+
         self.content.destroy()
-    
+
         self.content = ctk.CTkScrollableFrame(
             self.main_area
         )
-    
+
         self.content.pack(
             fill="both",
             expand=True,
             padx=25,
             pady=10
         )
-    
+
         self.create_settings_content()
-    
+
     def create_settings_content(self):
-    
+
         title = ctk.CTkLabel(
             self.content,
             text="Settings",
@@ -316,7 +315,7 @@ class Dashboard:
             padx=10,
             pady=(10, 20)
         )
-    
+
         appearance_card = ctk.CTkFrame(
             self.content,
             corner_radius=10
@@ -326,7 +325,58 @@ class Dashboard:
             padx=5,
             pady=6
         )
-    
+
+        house_name_card = ctk.CTkFrame(
+            self.content,
+            corner_radius=10
+        )
+        house_name_card.pack(
+            fill="x",
+            padx=5,
+            pady=6
+        )
+
+        house_name_label = ctk.CTkLabel(
+            house_name_card,
+            text="House Name",
+            font=ctk.CTkFont(
+                size=17,
+                weight="bold"
+            )
+        )
+        house_name_label.pack(
+            side="left",
+            padx=20,
+            pady=15
+        )
+
+        house_name_entry = ctk.CTkEntry(
+            house_name_card,
+            width=200
+        )
+        house_name_entry.insert(
+            0,
+            self.house_service.house.name
+        )
+        house_name_entry.pack(
+            side="left",
+            padx=10,
+            pady=10
+        )
+
+        save_name_button = ctk.CTkButton(
+            house_name_card,
+            text="Save",
+            width=70,
+            command=lambda: self.change_house_name(
+                house_name_entry.get()
+            )
+        )
+        save_name_button.pack(
+            side="right",
+            padx=20
+        )
+
         appearance_label = ctk.CTkLabel(
             appearance_card,
             text="Appearance Mode",
@@ -340,7 +390,7 @@ class Dashboard:
             padx=20,
             pady=15
         )
-    
+
         appearance_menu = ctk.CTkOptionMenu(
             appearance_card,
             values=["Dark", "Light", "System"],
@@ -352,10 +402,21 @@ class Dashboard:
             padx=20,
             pady=10
         )
-    
+
     def change_appearance(self, mode):
-    
+
         ctk.set_appearance_mode(mode)
+    
+    def change_house_name(self, name):
+
+        name = name.strip()
+
+        if not name:
+            return
+
+        self.house_service.house.name = name
+        self.update_header()
+    
     # --------------------------------------------------
     # MAIN AREA
     # --------------------------------------------------
@@ -373,7 +434,7 @@ class Dashboard:
             pady=(25, 10)
         )
 
-        title = ctk.CTkLabel(
+        self.title = ctk.CTkLabel(
             self.header,
             text=self.house_service.house.name,
             font=ctk.CTkFont(
@@ -382,7 +443,7 @@ class Dashboard:
             )
         )
 
-        title.pack(side="left")
+        self.title.pack(side="left")
 
         status = ctk.CTkLabel(
             self.header,
@@ -394,6 +455,12 @@ class Dashboard:
 
         self.create_dashboard_content()
 
+    def update_header(self):
+
+        self.title.configure(
+            text=self.house_service.house.name
+        )
+    
     # --------------------------------------------------
     # DASHBOARD CONTENT
     # --------------------------------------------------
@@ -896,6 +963,7 @@ class Dashboard:
         self.user_service.remove_user(user)
 
         self.show_users()
+    
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------
@@ -1129,6 +1197,7 @@ class Dashboard:
             else:
                 buttons["open"].configure(state="normal")
                 buttons["close"].configure(state="disabled")
+    
     # --------------------------------------------------
     # REFRESH DASHBOARD
     # --------------------------------------------------
@@ -1190,7 +1259,6 @@ class Dashboard:
                 return "red"
 
         return "gray"
-    
     
     # --------------------------------------------------
     # DEVICE ACTIONS

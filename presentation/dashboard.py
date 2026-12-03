@@ -44,27 +44,47 @@ class Dashboard:
 
         self.light_icon = ctk.CTkImage(
             light_image=Image.open("assets/light.png"),
-            size=(35, 35)
+            size=(40, 40)
         )
 
         self.door_icon = ctk.CTkImage(
             light_image=Image.open("assets/door.png"),
-            size=(35, 35)
+            size=(40, 40)
         )
 
         self.temperature_icon = ctk.CTkImage(
             light_image=Image.open("assets/temperature.png"),
-            size=(35, 35)
+            size=(40, 40)
         )
 
         self.fridge_icon = ctk.CTkImage(
             light_image=Image.open("assets/fridge.png"),
-            size=(35, 35)
+            size=(40, 40)
         )
 
         self.default_icon = ctk.CTkImage(
             light_image=Image.open("assets/default.png"),
-            size=(35, 35)
+            size=(40, 40)
+        )
+
+        self.living_icon = ctk.CTkImage(
+            light_image=Image.open("assets/living.png"),
+            size=(40, 40)
+        )
+
+        self.kitchen_icon = ctk.CTkImage(
+            light_image=Image.open("assets/kitchen.png"),
+            size=(40, 40)
+        )
+    
+        self.bedroom_icon = ctk.CTkImage(
+            light_image=Image.open("assets/bedroom.png"),
+            size=(40, 40)
+        )
+
+        self.room_icon = ctk.CTkImage(
+            light_image=Image.open("assets/room.png"),
+            size=(40, 40)
         )
 
 
@@ -691,10 +711,21 @@ class Dashboard:
                 pady=(15, 10)
             )
             
+            room_name = room.name.lower()
+
+            if "bedroom" in room_name:
+                room_icon = self.bedroom_icon
+            elif "kitchen" in room_name:
+                room_icon = self.kitchen_icon
+            elif "living room" in room_name:
+                room_icon = self.living_icon
+            else:
+                room_icon = self.room_icon
+
             room_title = ctk.CTkLabel(
                 room_header,
                 text=room.name,
-                image=self.house_icon,
+                image=room_icon,
                 compound="left",
                 font=ctk.CTkFont(
                     size=20,

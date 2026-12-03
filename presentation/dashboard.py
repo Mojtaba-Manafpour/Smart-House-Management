@@ -254,12 +254,15 @@ class Dashboard:
 
             user_name = ctk.CTkLabel(
                 user_card,
-                text=f"👤  {user.name}",
+                text=user.name,
+                image=self.user_icon,
+                compound="left",
                 font=ctk.CTkFont(
                     size=17,
                     weight="bold"
                 )
             )
+
             user_name.pack(
                 side="left",
                 padx=20,

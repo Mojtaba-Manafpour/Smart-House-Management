@@ -9,6 +9,11 @@ from domain.interfaces.temperature_controllable import TemperatureControllable
 from domain.user import User
 from application.user_service import UserService
 
+from domain.devices.light import Light
+from domain.devices.door import Door
+from domain.devices.temperature import TemperatureSensor
+from domain.devices.fridge import Fridge
+
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
@@ -982,13 +987,13 @@ class Dashboard:
         )
     
         # Device icon
-        if "Light" in device.name:
+        if isinstance(device, Light):
             icon = "💡"
-        elif "Door" in device.name:
+        elif isinstance(device, Door):
             icon = "🚪"
-        elif "Temperature" in device.name:
+        elif isinstance(device, TemperatureSensor):
             icon = "🌡"
-        elif "Fridge" in device.name:
+        elif isinstance(device, Fridge):
             icon = "❄"
         else:
             icon = "⚙"
@@ -1220,17 +1225,17 @@ class Dashboard:
 
     def get_status_color(self, device, status_text):
 
-        if "Light" in device.name:
+        if isinstance(device, Light):
             if status_text == "ON":
                 return "yellow"
             return "gray"
 
-        if "Door" in device.name:
+        if isinstance(device, Door):
             if status_text == "OPEN":
                 return "green"
             return "red"
 
-        if "Fridge" in device.name:
+        if isinstance(device, Fridge):
 
             temperature = device.temperature
 
@@ -1247,7 +1252,7 @@ class Dashboard:
 
                 return "gray"
 
-        if "Temperature" in device.name:
+        if isinstance(device, TemperatureSensor):
 
             temperature = device.get_temperature()
 

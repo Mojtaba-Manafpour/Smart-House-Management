@@ -6,16 +6,19 @@ from domain.interfaces.switchable import Switchable
 from domain.interfaces.openable import Openable
 from domain.interfaces.temperature_controllable import TemperatureControllable
 
+from domain.user import User
+from application.user_service import UserService
+
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
 
 class Dashboard:
 
-    def __init__(self, house_service, device_service):
-
+    def __init__(self, house_service, device_service, user_service):
         self.house_service = house_service
         self.device_service = device_service
+        self.user_service = user_service
 
         self.app = ctk.CTk()
 
@@ -26,6 +29,9 @@ class Dashboard:
         self.create_layout()
 
         self.app.mainloop()
+
+
+    
 
     # --------------------------------------------------
     # MAIN LAYOUT
@@ -120,20 +126,20 @@ class Dashboard:
         )
 
     def show_users(self):
-    
+
         self.content.destroy()
-    
+
         self.content = ctk.CTkScrollableFrame(
             self.main_area
         )
-    
+
         self.content.pack(
             fill="both",
             expand=True,
             padx=25,
             pady=10
         )
-    
+
         self.create_users_content()
 
     def create_users_content(self):
@@ -190,6 +196,59 @@ class Dashboard:
                 side="left",
                 padx=10
             )
+    
+    def show_add_user_dialog(self):
+    
+        dialog = ctk.CTkToplevel(self.app)
+        dialog.title("Add User")
+        dialog.geometry("350x300")
+        dialog.grab_set()
+    
+        ctk.CTkLabel(
+            dialog,
+            text="Add New User",
+            font=ctk.CTkFont(size=20, weight="bold")
+        ).pack(pady=(20, 15))
+    
+        name_entry = ctk.CTkEntry(
+            dialog,
+            placeholder_text="User name"
+        )
+        name_entry.pack(padx=30, pady=10, fill="x")
+    
+        role_entry = ctk.CTkEntry(
+            dialog,
+            placeholder_text="Role"
+        )
+        role_entry.pack(padx=30, pady=10, fill="x")
+    
+        def add_user():
+        
+            name = name_entry.get().strip()
+            role = role_entry.get().strip()
+    
+            if not name or not role:
+                return
+    
+            users = self.house_service.get_users()
+    
+            if users:
+                user_id = max(user.user_id for user in users) + 1
+            else:
+                user_id = 1
+    
+            user = User(user_id, name, role)
+    
+            self.user_service.add_user(user)
+    
+            dialog.destroy()
+            self.show_users()
+    
+        ctk.CTkButton(
+            dialog,
+            text="Add User",
+            command=add_user
+        ).pack(pady=20)
     # --------------------------------------------------
     # MAIN AREA
     # --------------------------------------------------

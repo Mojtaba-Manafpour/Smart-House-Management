@@ -164,7 +164,12 @@ user = user_service.get_user(1)
 print(f"Found: {user.name}")
 print(f"Role: {user.role}")
 
+
+user_service = UserService(house)
+
 dashboard = Dashboard(
     house_service,
-    device_service
+    device_service,
+    user_service
 )
+

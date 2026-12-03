@@ -172,4 +172,3 @@ dashboard = Dashboard(
     device_service,
     user_service
 )
-

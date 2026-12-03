@@ -143,35 +143,41 @@ class Dashboard:
         self.create_users_content()
 
     def create_users_content(self):
-    
-        title = ctk.CTkLabel(
+
+        header = ctk.CTkFrame(
             self.content,
+            fg_color="transparent"
+        )
+        header.pack(fill="x", padx=10, pady=(10, 15))
+
+        title = ctk.CTkLabel(
+            header,
             text="Users",
-            font=ctk.CTkFont(
-                size=24,
-                weight="bold"
-            )
+            font=ctk.CTkFont(size=24, weight="bold")
         )
-    
-        title.pack(
-            anchor="w",
-            padx=10,
-            pady=(10, 15)
+        title.pack(side="left")
+
+        add_user_button = ctk.CTkButton(
+            header,
+            text="+  Add User",
+            width=110,
+            height=30,
+            command=self.show_add_user_dialog
         )
-    
+        add_user_button.pack(side="right")
+
         for user in self.house_service.get_users():
-        
+
             user_card = ctk.CTkFrame(
                 self.content,
                 corner_radius=10
             )
-    
             user_card.pack(
                 fill="x",
                 padx=5,
                 pady=6
             )
-    
+
             user_name = ctk.CTkLabel(
                 user_card,
                 text=f"👤  {user.name}",
@@ -180,18 +186,16 @@ class Dashboard:
                     weight="bold"
                 )
             )
-    
             user_name.pack(
                 side="left",
                 padx=20,
                 pady=15
             )
-    
+
             role = ctk.CTkLabel(
                 user_card,
                 text=user.role
             )
-    
             role.pack(
                 side="left",
                 padx=10
@@ -207,20 +211,31 @@ class Dashboard:
         ctk.CTkLabel(
             dialog,
             text="Add New User",
-            font=ctk.CTkFont(size=20, weight="bold")
+            font=ctk.CTkFont(
+                size=20,
+                weight="bold"
+            )
         ).pack(pady=(20, 15))
     
         name_entry = ctk.CTkEntry(
             dialog,
             placeholder_text="User name"
         )
-        name_entry.pack(padx=30, pady=10, fill="x")
+        name_entry.pack(
+            padx=30,
+            pady=10,
+            fill="x"
+        )
     
         role_entry = ctk.CTkEntry(
             dialog,
             placeholder_text="Role"
         )
-        role_entry.pack(padx=30, pady=10, fill="x")
+        role_entry.pack(
+            padx=30,
+            pady=10,
+            fill="x"
+        )
     
         def add_user():
         
@@ -230,14 +245,20 @@ class Dashboard:
             if not name or not role:
                 return
     
-            users = self.house_service.get_users()
+            users = self.user_service.get_users()
     
             if users:
-                user_id = max(user.user_id for user in users) + 1
+                user_id = max(
+                    user.user_id for user in users
+                ) + 1
             else:
                 user_id = 1
     
-            user = User(user_id, name, role)
+            user = User(
+                user_id,
+                name,
+                role
+            )
     
             self.user_service.add_user(user)
     

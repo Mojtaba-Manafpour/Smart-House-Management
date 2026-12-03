@@ -96,7 +96,8 @@ class Dashboard:
             self.sidebar,
             text="👤  Users",
             height=45,
-            anchor="w"
+            anchor="w",
+            command=self.show_users
         )
 
         users_button.pack(
@@ -118,6 +119,77 @@ class Dashboard:
             pady=5
         )
 
+    def show_users(self):
+    
+        self.content.destroy()
+    
+        self.content = ctk.CTkScrollableFrame(
+            self.main_area
+        )
+    
+        self.content.pack(
+            fill="both",
+            expand=True,
+            padx=25,
+            pady=10
+        )
+    
+        self.create_users_content()
+
+    def create_users_content(self):
+    
+        title = ctk.CTkLabel(
+            self.content,
+            text="Users",
+            font=ctk.CTkFont(
+                size=24,
+                weight="bold"
+            )
+        )
+    
+        title.pack(
+            anchor="w",
+            padx=10,
+            pady=(10, 15)
+        )
+    
+        for user in self.house_service.get_users():
+        
+            user_card = ctk.CTkFrame(
+                self.content,
+                corner_radius=10
+            )
+    
+            user_card.pack(
+                fill="x",
+                padx=5,
+                pady=6
+            )
+    
+            user_name = ctk.CTkLabel(
+                user_card,
+                text=f"👤  {user.name}",
+                font=ctk.CTkFont(
+                    size=17,
+                    weight="bold"
+                )
+            )
+    
+            user_name.pack(
+                side="left",
+                padx=20,
+                pady=15
+            )
+    
+            role = ctk.CTkLabel(
+                user_card,
+                text=user.role
+            )
+    
+            role.pack(
+                side="left",
+                padx=10
+            )
     # --------------------------------------------------
     # MAIN AREA
     # --------------------------------------------------

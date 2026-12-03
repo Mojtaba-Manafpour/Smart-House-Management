@@ -114,7 +114,8 @@ class Dashboard:
             self.sidebar,
             text="⚙  Settings",
             height=45,
-            anchor="w"
+            anchor="w",
+            command=self.show_settings
         )
 
         settings_button.pack(
@@ -282,6 +283,79 @@ class Dashboard:
             text="Add User",
             command=add_user
         ).pack(pady=20)
+    
+    def show_settings(self):
+    
+        self.content.destroy()
+    
+        self.content = ctk.CTkScrollableFrame(
+            self.main_area
+        )
+    
+        self.content.pack(
+            fill="both",
+            expand=True,
+            padx=25,
+            pady=10
+        )
+    
+        self.create_settings_content()
+    
+    def create_settings_content(self):
+    
+        title = ctk.CTkLabel(
+            self.content,
+            text="Settings",
+            font=ctk.CTkFont(
+                size=24,
+                weight="bold"
+            )
+        )
+        title.pack(
+            anchor="w",
+            padx=10,
+            pady=(10, 20)
+        )
+    
+        appearance_card = ctk.CTkFrame(
+            self.content,
+            corner_radius=10
+        )
+        appearance_card.pack(
+            fill="x",
+            padx=5,
+            pady=6
+        )
+    
+        appearance_label = ctk.CTkLabel(
+            appearance_card,
+            text="Appearance Mode",
+            font=ctk.CTkFont(
+                size=17,
+                weight="bold"
+            )
+        )
+        appearance_label.pack(
+            side="left",
+            padx=20,
+            pady=15
+        )
+    
+        appearance_menu = ctk.CTkOptionMenu(
+            appearance_card,
+            values=["Dark", "Light", "System"],
+            command=self.change_appearance
+        )
+        appearance_menu.set("Dark")
+        appearance_menu.pack(
+            side="right",
+            padx=20,
+            pady=10
+        )
+    
+    def change_appearance(self, mode):
+    
+        ctk.set_appearance_mode(mode)
     # --------------------------------------------------
     # MAIN AREA
     # --------------------------------------------------

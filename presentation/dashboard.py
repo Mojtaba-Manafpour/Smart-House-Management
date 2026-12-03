@@ -519,6 +519,15 @@ class Dashboard:
             pady=(10, 5)
         )
 
+        def update_temperature_field(choice):
+        
+            if choice in ["Temperature Sensor", "Fridge"]:
+                temperature_entry.pack(
+                    pady=15
+                )
+            else:
+                temperature_entry.pack_forget()
+        
         device_type = ctk.CTkOptionMenu(
             dialog,
             width=300,
@@ -527,8 +536,11 @@ class Dashboard:
                 "Door",
                 "Temperature Sensor",
                 "Fridge"
-            ]
+            ],
+            command=update_temperature_field
         )
+
+        device_type.set("Light")
 
         device_type.pack(
             pady=5
@@ -541,9 +553,6 @@ class Dashboard:
             placeholder_text="Initial temperature"
         )
 
-        temperature_entry.pack(
-            pady=15
-        )
 
         def add_device():
 

@@ -400,7 +400,6 @@ class Dashboard:
                     device
                 )
 
-
     def remove_room(self, room):
 
         self.house_service.remove_room(room)
@@ -640,6 +639,19 @@ class Dashboard:
         add_button.pack(
             pady=20
         )
+    
+    def remove_device(self, device):
+
+        for room in self.house_service.get_rooms():
+
+            if device in room.devices:
+                self.house_service.remove_device(
+                    room,
+                    device
+                )
+                break
+
+        self.refresh_dashboard()
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------
@@ -763,6 +775,21 @@ class Dashboard:
         self.create_device_buttons(
             controls_frame,
             device
+        )
+
+        remove_button = ctk.CTkButton(
+            controls_frame,
+            text="Remove",
+            width=75,
+            height=30,
+            fg_color="#8B3A3A",
+            hover_color="#A94442",
+            command=lambda d=device: self.remove_device(d)
+        )
+
+        remove_button.pack(
+            side="right",
+            padx=5
         )
         # --------------------------------------------------
         # DEVICE BUTTONS

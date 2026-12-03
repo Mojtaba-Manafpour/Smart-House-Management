@@ -27,6 +27,21 @@ class Dashboard:
         self.device_service = device_service
         self.user_service = user_service
 
+        self.house_icon = ctk.CTkImage(
+            light_image=Image.open("assets/house.png"),
+            size=(30, 30)
+        )
+
+        self.dashboard_icon = ctk.CTkImage(
+            light_image=Image.open("assets/dashboard.png"),
+            size=(24, 24)
+        )
+
+        self.user_icon = ctk.CTkImage(
+            light_image=Image.open("assets/user.png"),
+            size=(24, 24)
+        )
+
         self.light_icon = ctk.CTkImage(
             light_image=Image.open("assets/light.png"),
             size=(35, 35)
@@ -102,7 +117,9 @@ class Dashboard:
 
         logo = ctk.CTkLabel(
             self.sidebar,
-            text="🏠\nSMART HOUSE",
+            text="SMART HOUSE",
+            image=self.house_icon,
+            compound="top",
             font=ctk.CTkFont(
                 size=22,
                 weight="bold"
@@ -116,7 +133,9 @@ class Dashboard:
 
         dashboard_button = ctk.CTkButton(
             self.sidebar,
-            text="🏠  Dashboard",
+            text="Dashboard",
+            image=self.dashboard_icon,
+            compound="left",
             height=45,
             anchor="w",
             command=self.show_dashboard
@@ -130,7 +149,9 @@ class Dashboard:
 
         users_button = ctk.CTkButton(
             self.sidebar,
-            text="👤  Users",
+            text="Users",
+            image=self.user_icon,
+            compound="left",
             height=45,
             anchor="w",
             command=self.show_users
@@ -144,7 +165,9 @@ class Dashboard:
 
         settings_button = ctk.CTkButton(
             self.sidebar,
-            text="⚙  Settings",
+            text="Settings",
+            image=self.default_icon,
+            compound="left",
             height=45,
             anchor="w",
             command=self.show_settings
@@ -670,7 +693,9 @@ class Dashboard:
             
             room_title = ctk.CTkLabel(
                 room_header,
-                text=f"🏠  {room.name}",
+                text=room.name,
+                image=self.house_icon,
+                compound="left",
                 font=ctk.CTkFont(
                     size=20,
                     weight="bold"

@@ -31,8 +31,6 @@ class Dashboard:
         self.app.mainloop()
 
 
-    
-
     # --------------------------------------------------
     # MAIN LAYOUT
     # --------------------------------------------------
@@ -167,7 +165,7 @@ class Dashboard:
         add_user_button.pack(side="right")
 
         for user in self.house_service.get_users():
-
+        
             user_card = ctk.CTkFrame(
                 self.content,
                 corner_radius=10
@@ -200,14 +198,28 @@ class Dashboard:
                 side="left",
                 padx=10
             )
+
+            remove_button = ctk.CTkButton(
+                user_card,
+                text="Remove",
+                width=75,
+                height=30,
+                fg_color="#8B3A3A",
+                hover_color="#A94442",
+                command=lambda u=user: self.remove_user(u)
+            )
+            remove_button.pack(
+                side="right",
+                padx=15
+            )
     
     def show_add_user_dialog(self):
-    
+
         dialog = ctk.CTkToplevel(self.app)
         dialog.title("Add User")
         dialog.geometry("350x300")
         dialog.grab_set()
-    
+
         ctk.CTkLabel(
             dialog,
             text="Add New User",
@@ -216,7 +228,7 @@ class Dashboard:
                 weight="bold"
             )
         ).pack(pady=(20, 15))
-    
+
         name_entry = ctk.CTkEntry(
             dialog,
             placeholder_text="User name"
@@ -226,7 +238,7 @@ class Dashboard:
             pady=10,
             fill="x"
         )
-    
+
         role_entry = ctk.CTkEntry(
             dialog,
             placeholder_text="Role"
@@ -236,35 +248,35 @@ class Dashboard:
             pady=10,
             fill="x"
         )
-    
+
         def add_user():
-        
+
             name = name_entry.get().strip()
             role = role_entry.get().strip()
-    
+
             if not name or not role:
                 return
-    
+
             users = self.user_service.get_users()
-    
+
             if users:
                 user_id = max(
                     user.user_id for user in users
                 ) + 1
             else:
                 user_id = 1
-    
+
             user = User(
                 user_id,
                 name,
                 role
             )
-    
+
             self.user_service.add_user(user)
-    
+
             dialog.destroy()
             self.show_users()
-    
+
         ctk.CTkButton(
             dialog,
             text="Add User",
@@ -804,6 +816,12 @@ class Dashboard:
                 break
 
         self.refresh_dashboard()
+    
+    def remove_user(self, user):
+
+        self.user_service.remove_user(user)
+
+        self.show_users()
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------

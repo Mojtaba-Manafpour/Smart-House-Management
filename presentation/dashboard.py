@@ -14,6 +14,8 @@ from domain.devices.door import Door
 from domain.devices.temperature import TemperatureSensor
 from domain.devices.fridge import Fridge
 
+from PIL import Image
+
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
@@ -24,6 +26,32 @@ class Dashboard:
         self.house_service = house_service
         self.device_service = device_service
         self.user_service = user_service
+
+        self.light_icon = ctk.CTkImage(
+            light_image=Image.open("assets/light.png"),
+            size=(35, 35)
+        )
+
+        self.door_icon = ctk.CTkImage(
+            light_image=Image.open("assets/door.png"),
+            size=(35, 35)
+        )
+
+        self.temperature_icon = ctk.CTkImage(
+            light_image=Image.open("assets/temperature.png"),
+            size=(35, 35)
+        )
+
+        self.fridge_icon = ctk.CTkImage(
+            light_image=Image.open("assets/fridge.png"),
+            size=(35, 35)
+        )
+
+        self.default_icon = ctk.CTkImage(
+            light_image=Image.open("assets/default.png"),
+            size=(35, 35)
+        )
+
 
         self.app = ctk.CTk()
 
@@ -985,23 +1013,23 @@ class Dashboard:
             padx=15,
             pady=6
         )
-    
+
         # Device icon
         if isinstance(device, Light):
-            icon = "💡"
+            icon = self.light_icon
         elif isinstance(device, Door):
-            icon = "🚪"
+            icon = self.door_icon
         elif isinstance(device, TemperatureSensor):
-            icon = "🌡"
+            icon = self.temperature_icon
         elif isinstance(device, Fridge):
-            icon = "❄"
+            icon = self.fridge_icon
         else:
-            icon = "⚙"
+            icon = self.default_icon
     
         icon_label = ctk.CTkLabel(
             card,
-            text=icon,
-            font=ctk.CTkFont(size=25)
+            text="",
+            image=icon
         )
     
         icon_label.pack(

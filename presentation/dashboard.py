@@ -7,10 +7,8 @@ from presentation.users_view import UsersView
 from presentation.settings_view import SettingsView
 from presentation.room_card import RoomCard
 
-
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
-
 
 class Dashboard:
 
@@ -158,14 +156,12 @@ class Dashboard:
         self.clear_main_area()
         self.users_view.show()
 
-
     def show_settings(self):
 
         self.clear_main_area()
 
         self.settings_view.show()
 
-    
     # --------------------------------------------------
     # MAIN AREA
     # --------------------------------------------------
@@ -393,7 +389,6 @@ class Dashboard:
 
         self.refresh_dashboard()
 
-    
     # --------------------------------------------------
     # DEVICE CARD
     # --------------------------------------------------
@@ -406,14 +401,11 @@ class Dashboard:
             device_service=self.device_service,
             icons=self.icons,
             on_remove=self.remove_device,
-            on_status_change=self.update_device_card
+            on_status_change=lambda card: card.update_status()
         )
     
         return card
 
-    def update_device_card(self, card):
-
-        card.update_status()
     # --------------------------------------------------
     # REFRESH DASHBOARD
     # --------------------------------------------------

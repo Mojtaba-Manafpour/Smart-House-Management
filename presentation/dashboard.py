@@ -13,6 +13,7 @@ from domain.devices.fridge import Fridge
 
 from presentation.icon_manager import IconManager
 from presentation.device_card import DeviceCard
+from presentation.dialogs import Dialogs
 
 
 ctk.set_appearance_mode("dark")
@@ -29,6 +30,11 @@ class Dashboard:
         self.icons = IconManager()
 
         self.app = ctk.CTk()
+        self.dialogs = Dialogs(
+            parent=self.app,
+            house_service=self.house_service,
+            on_change=self.refresh_dashboard
+        )
 
         self.app.title("Smart House Management")
         self.app.geometry("1200x750")
@@ -621,7 +627,7 @@ class Dashboard:
             rooms_header,
             text="+  Add Room",
             width=120,
-            command=self.show_add_room_dialog
+            command=self.dialogs.add_room
         )
 
         add_room_button.pack(side="right")
@@ -703,7 +709,7 @@ class Dashboard:
                 text="+  Add Device",
                 width=110,
                 height=30,
-                command=lambda r=room: self.show_add_device_dialog(r)
+                command=lambda r=room: self.dialogs.add_device(r)
             )
 
             add_device_button.pack(
@@ -738,240 +744,6 @@ class Dashboard:
         self.house_service.remove_room(room)
 
         self.refresh_dashboard()
-
-    def show_add_room_dialog(self):
-
-        dialog = ctk.CTkToplevel(self.app)
-
-        dialog.title("Add Room")
-        dialog.geometry("400x220")
-
-        dialog.resizable(False, False)
-
-        title = ctk.CTkLabel(
-            dialog,
-            text="Add New Room",
-            font=ctk.CTkFont(
-                size=22,
-                weight="bold"
-            )
-        )
-
-        title.pack(
-            pady=(25, 15)
-        )
-
-        name_entry = ctk.CTkEntry(
-            dialog,
-            width=280,
-            placeholder_text="Room name"
-        )
-
-        name_entry.pack(
-            pady=10
-        )
-
-        def add_room():
-
-            room_name = name_entry.get().strip()
-
-            if not room_name:
-                return
-
-            rooms = self.house_service.get_rooms()
-
-            room_id = max(
-                [room.room_id for room in rooms],
-                default=0
-            ) + 1
-
-            from domain.room import Room
-
-            room = Room(
-                room_id,
-                room_name
-            )
-
-            self.house_service.add_room(room)
-
-            dialog.destroy()
-
-            self.refresh_dashboard()
-
-        add_button = ctk.CTkButton(
-            dialog,
-            text="Add Room",
-            width=120,
-            command=add_room
-        )
-
-        add_button.pack(
-            pady=15
-        )
-
-    def show_add_device_dialog(self, room):
-
-        dialog = ctk.CTkToplevel(self.app)
-
-        dialog.title("Add Device")
-        dialog.geometry("450x420")
-        dialog.resizable(False, False)
-
-        title = ctk.CTkLabel(
-            dialog,
-            text=f"Add Device to {room.name}",
-            font=ctk.CTkFont(
-                size=22,
-                weight="bold"
-            )
-        )
-
-        title.pack(
-            pady=(25, 20)
-        )
-
-        # Device name
-        name_entry = ctk.CTkEntry(
-            dialog,
-            width=300,
-            placeholder_text="Device name"
-        )
-
-        name_entry.pack(
-            pady=10
-        )
-
-        # Device type
-        type_label = ctk.CTkLabel(
-            dialog,
-            text="Device Type"
-        )
-
-        type_label.pack(
-            pady=(10, 5)
-        )
-
-        def update_temperature_field(choice):
-        
-            if choice in ["Temperature Sensor", "Fridge"]:
-                temperature_entry.pack(
-                    pady=15
-                )
-            else:
-                temperature_entry.pack_forget()
-        
-        device_type = ctk.CTkOptionMenu(
-            dialog,
-            width=300,
-            values=[
-                "Light",
-                "Door",
-                "Temperature Sensor",
-                "Fridge"
-            ],
-            command=update_temperature_field
-        )
-
-        device_type.set("Light")
-
-        device_type.pack(
-            pady=5
-        )
-
-        # Temperature
-        temperature_entry = ctk.CTkEntry(
-            dialog,
-            width=300,
-            placeholder_text="Initial temperature"
-        )
-
-
-        def add_device():
-
-            device_name = name_entry.get().strip()
-            selected_type = device_type.get()
-
-            if not device_name:
-                return
-
-            devices = self.house_service.get_all_devices()
-
-            device_id = max(
-                [device.device_id for device in devices],
-                default=0
-            ) + 1
-
-            if selected_type == "Light":
-
-                from domain.devices.light import Light
-
-                device = Light(
-                    device_id,
-                    device_name
-                )
-
-            elif selected_type == "Door":
-
-                from domain.devices.door import Door
-
-                device = Door(
-                    device_id,
-                    device_name
-                )
-
-            elif selected_type == "Temperature Sensor":
-
-                from domain.devices.temperature import TemperatureSensor
-
-                try:
-                    temperature = float(
-                        temperature_entry.get()
-                    )
-                except ValueError:
-                    return
-
-                device = TemperatureSensor(
-                    device_id,
-                    device_name,
-                    temperature
-                )
-
-            elif selected_type == "Fridge":
-
-                from domain.devices.fridge import Fridge
-
-                try:
-                    temperature = float(
-                        temperature_entry.get()
-                    )
-                except ValueError:
-                    return
-
-                device = Fridge(
-                    device_id,
-                    device_name,
-                    temperature
-                )
-
-            self.house_service.add_device(
-                room,
-                device
-            )
-
-            dialog.destroy()
-
-            self.refresh_dashboard()
-
-        add_button = ctk.CTkButton(
-            dialog,
-            text="Add Device",
-            width=140,
-            command=add_device
-        )
-
-        add_button.pack(
-            pady=20
-        )
     
     def remove_device(self, device):
 

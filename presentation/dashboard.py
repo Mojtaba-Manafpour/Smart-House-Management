@@ -12,6 +12,7 @@ from domain.devices.temperature import TemperatureSensor
 from domain.devices.fridge import Fridge
 
 from presentation.icon_manager import IconManager
+from presentation.device_card import DeviceCard
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -193,7 +194,7 @@ class Dashboard:
             user_name = ctk.CTkLabel(
                 user_card,
                 text=user.name,
-                image=self.user_icon,
+                image=self.icons.user,
                 compound="left",
                 font=ctk.CTkFont(
                     size=17,
@@ -483,10 +484,6 @@ class Dashboard:
     # --------------------------------------------------
 
     def create_dashboard_content(self):
-
-        self.device_buttons = {}
-
-        self.device_status_labels = {}
 
         self.content = ctk.CTkScrollableFrame(
             self.main_area
@@ -1000,234 +997,20 @@ class Dashboard:
 
     def create_device_card(self, parent, device):
     
-        card = ctk.CTkFrame(
-            parent,
-            corner_radius=12
+        card = DeviceCard(
+            parent=parent,
+            device=device,
+            device_service=self.device_service,
+            icons=self.icons,
+            on_remove=self.remove_device,
+            on_status_change=self.update_device_card
         )
     
-        card.pack(
-            fill="x",
-            padx=15,
-            pady=6
-        )
+        return card
 
-        # Device icon
-        if isinstance(device, Light):
-            icon = self.icons.light
-        elif isinstance(device, Door):
-            icon = self.icons.door
-        elif isinstance(device, TemperatureSensor):
-            icon = self.icons.temperature
-        elif isinstance(device, Fridge):
-            icon = self.icons.fridge
-        else:
-            icon = self.icons.default
-    
-        icon_label = ctk.CTkLabel(
-            card,
-            text="",
-            image=icon
-        )
-    
-        icon_label.pack(
-            side="left",
-            padx=(15, 8),
-            pady=15
-        )
-    
-        # Device information
-        info_frame = ctk.CTkFrame(
-            card,
-            fg_color="transparent"
-        )
-    
-        info_frame.pack(
-            side="left",
-            fill="x",
-            expand=True,
-            padx=5,
-            pady=10
-        )
-    
-        name = ctk.CTkLabel(
-            info_frame,
-            text=device.name,
-            font=ctk.CTkFont(
-                size=16,
-                weight="bold"
-            )
-        )
-    
-        name.pack(
-            anchor="w"
-        )
-    
-        # Status
-        status_text = self.device_service.get_status(device)
-    
-        status_color = self.get_status_color(
-            device,
-            status_text
-        )
-    
-        status_label = ctk.CTkLabel(
-            info_frame,
-            text=f"●  {status_text}",
-            font=ctk.CTkFont(
-                size=14,
-                weight="bold"
-            ),
-            text_color=status_color
-        )
-    
-        status_label.pack(
-            anchor="w",
-            pady=(3, 0)
-        )
-    
-        self.device_status_labels[
-            device.device_id
-        ] = status_label
-    
-        # Separator
-        separator = ctk.CTkFrame(
-            card,
-            width=2,
-            height=40
-        )
-    
-        separator.pack(
-            side="right",
-            padx=10,
-            pady=10
-        )
-    
-        # Controls
-        controls_frame = ctk.CTkFrame(
-            card,
-            fg_color="transparent"
-        )
-    
-        controls_frame.pack(
-            side="right",
-            padx=(5, 15),
-            pady=10
-        )
-    
-        self.create_device_buttons(
-            controls_frame,
-            device
-        )
+    def update_device_card(self, card):
 
-        remove_button = ctk.CTkButton(
-            controls_frame,
-            text="Remove",
-            width=75,
-            height=30,
-            fg_color="#8B3A3A",
-            hover_color="#A94442",
-            command=lambda d=device: self.remove_device(d)
-        )
-
-        remove_button.pack(
-            side="right",
-            padx=5
-        )
-        # --------------------------------------------------
-        # DEVICE BUTTONS
-        # --------------------------------------------------
-
-    def create_device_buttons(self, parent, device):
-
-        self.device_buttons[device.device_id] = {}
-
-        if isinstance(device, Switchable):
-
-            on_button = ctk.CTkButton(
-                parent,
-                text="ON",
-                width=70,
-                command=lambda: self.turn_on(device)
-            )
-            on_button.pack(side="right", padx=5)
-
-            off_button = ctk.CTkButton(
-                parent,
-                text="OFF",
-                width=70,
-                command=lambda: self.turn_off(device)
-            )
-            off_button.pack(side="right", padx=5)
-
-            self.device_buttons[device.device_id]["on"] = on_button
-            self.device_buttons[device.device_id]["off"] = off_button
-
-        if isinstance(device, Openable):
-
-            open_button = ctk.CTkButton(
-                parent,
-                text="OPEN",
-                width=80,
-                command=lambda: self.open(device)
-            )
-            open_button.pack(side="right", padx=5)
-
-            close_button = ctk.CTkButton(
-                parent,
-                text="CLOSE",
-                width=80,
-                command=lambda: self.close(device)
-            )
-            close_button.pack(side="right", padx=5)
-
-            self.device_buttons[device.device_id]["open"] = open_button
-            self.device_buttons[device.device_id]["close"] = close_button
-
-        if isinstance(device, TemperatureControllable):
-
-            minus_button = ctk.CTkButton(
-                parent,
-                text="−",
-                width=35,
-                command=lambda: self.change_temperature(device, -1)
-            )
-            minus_button.pack(side="right", padx=3)
-
-            plus_button = ctk.CTkButton(
-                parent,
-                text="+",
-                width=35,
-                command=lambda: self.change_temperature(device, 1)
-            )
-            plus_button.pack(side="right", padx=3)
-
-    def update_device_buttons(self, device):
-
-        buttons = self.device_buttons.get(device.device_id)
-
-        if not buttons:
-            return
-
-        status = self.device_service.get_status(device)
-
-        if isinstance(device, Switchable):
-
-            if status.startswith("ON"):
-                buttons["on"].configure(state="disabled")
-                buttons["off"].configure(state="normal")
-            else:
-                buttons["on"].configure(state="normal")
-                buttons["off"].configure(state="disabled")
-
-        if isinstance(device, Openable):
-
-            if status == "OPEN":
-                buttons["open"].configure(state="disabled")
-                buttons["close"].configure(state="normal")
-            else:
-                buttons["open"].configure(state="normal")
-                buttons["close"].configure(state="disabled")
-    
+        card.update_status()
     # --------------------------------------------------
     # REFRESH DASHBOARD
     # --------------------------------------------------
@@ -1289,62 +1072,3 @@ class Dashboard:
                 return "red"
 
         return "gray"
-    
-    # --------------------------------------------------
-    # DEVICE ACTIONS
-    # --------------------------------------------------
-
-    def update_device_status(self, device):
-
-        status_text = self.device_service.get_status(device)
-
-        status_label = self.device_status_labels[
-            device.device_id
-        ]
-
-        status_color = self.get_status_color(
-            device,
-            status_text
-        )
-
-        status_label.configure(
-            text=f"●  {status_text}",
-            text_color=status_color
-        )
-
-        self.update_device_buttons(device)
-    
-    def turn_on(self, device):
-        
-        self.device_service.turn_on(device)
-    
-        self.update_device_status(device)
-    
-    def turn_off(self, device):
-        
-        self.device_service.turn_off(device)
-    
-        self.update_device_status(device)
-     
-    def open(self, device):
-    
-        self.device_service.open(device)
-    
-        self.update_device_status(device)
-    
-    def close(self, device):
-    
-        self.device_service.close(device)
-    
-        self.update_device_status(device)
-
-    def change_temperature(self, device, amount):
-
-        new_temperature = device.temperature + amount
-
-        self.device_service.set_temperature(
-            device,
-            new_temperature
-        )
-
-        self.update_device_status(device)

@@ -5,6 +5,7 @@ from presentation.device_card import DeviceCard
 from presentation.dialogs import Dialogs
 from presentation.users_view import UsersView
 from presentation.settings_view import SettingsView
+from presentation.room_card import RoomCard
 
 
 ctk.set_appearance_mode("dark")
@@ -324,143 +325,54 @@ class Dashboard:
     # --------------------------------------------------
     # ROOMS
     # --------------------------------------------------
-
+    
     def create_rooms(self):
-
+    
         rooms_header = ctk.CTkFrame(
             self.content,
             fg_color="transparent"
         )
-
+    
         rooms_header.pack(
             fill="x",
             padx=10,
             pady=(10, 15)
         )
-
+    
         title = ctk.CTkLabel(
             rooms_header,
             text="Rooms",
-            font=ctk.CTkFont(size=22, weight="bold")
+            font=ctk.CTkFont(
+                size=22,
+                weight="bold"
+            )
         )
-
-        title.pack(side="left")
-
+    
+        title.pack(
+            side="left"
+        )
+    
         add_room_button = ctk.CTkButton(
             rooms_header,
             text="+  Add Room",
             width=120,
             command=self.dialogs.add_room
         )
-
-        add_room_button.pack(side="right")
-
-
+    
+        add_room_button.pack(
+            side="right"
+        )
+    
         for room in self.house_service.get_rooms():
-
-            room_card = ctk.CTkFrame(
-                self.content
-            )
-
-            room_card.pack(
-                fill="x",
-                padx=5,
-                pady=8
-            )
-
-            room_header = ctk.CTkFrame(
-                room_card,
-                fg_color="transparent"
-            )
-            
-            room_header.pack(
-                fill="x",
-                padx=20,
-                pady=(15, 10)
-            )
-            
-            room_name = room.name.lower()
-
-            if "bedroom" in room_name:
-                room_icon = self.icons.bedroom
-            elif "kitchen" in room_name:
-                room_icon = self.icons.kitchen
-            elif "living room" in room_name:
-                room_icon = self.icons.living
-            else:
-                room_icon = self.icons.room
-
-            room_title = ctk.CTkLabel(
-                room_header,
-                text=room.name,
-                image=room_icon,
-                compound="left",
-                font=ctk.CTkFont(
-                    size=20,
-                    weight="bold"
-                )
-            )
-            
-            room_title.pack(side="left")
-            
-            remove_button = ctk.CTkButton(
-                room_header,
-                text="Remove Room",
-                width=110,
-                height=30,
-                fg_color="#8B3A3A",
-                hover_color="#A94442",
-                command=lambda r=room: self.remove_room(r)
-            )
-
-            remove_button.pack(side="right")
-
-            room_separator = ctk.CTkFrame(
-                room_card,
-                height=2,
-                fg_color="gray25"
-            )
-
-            room_separator.pack(
-                fill="x",
-                padx=20,
-                pady=(0, 10)
-            )
-
-            add_device_button = ctk.CTkButton(
-                room_header,
-                text="+  Add Device",
-                width=110,
-                height=30,
-                command=lambda r=room: self.dialogs.add_device(r)
-            )
-
-            add_device_button.pack(
-                side="right",
-                padx=(0, 5)
-            )
-
-            # If the room has no devices
-            if not room.devices:
-
-                empty_label = ctk.CTkLabel(
-                    room_card,
-                    text="No devices in this room.",
-                    text_color="gray"
-                )
-
-                empty_label.pack(
-                    anchor="w",
-                    padx=25,
-                    pady=(0, 15)
-                )
-
-            for device in room.devices:
-
-                self.create_device_card(
-                    room_card,
-                    device
-                )
+        
+            RoomCard(
+                parent=self.content,
+                room=room,
+                icons=self.icons,
+                create_device_card=self.create_device_card,
+                on_remove=self.remove_room,
+                on_add_device=self.dialogs.add_device
+            ).show()
 
     def remove_room(self, room):
 

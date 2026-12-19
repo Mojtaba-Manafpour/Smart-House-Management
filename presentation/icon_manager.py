@@ -70,3 +70,18 @@ class IconManager:
             light_image=Image.open(path),
             size=size
         )
+
+    def get_room_icon(self, room_name):
+    
+        room_name = room_name.lower()
+    
+        if "bedroom" in room_name:
+            return self.bedroom
+    
+        if "kitchen" in room_name:
+            return self.kitchen
+    
+        if "living room" in room_name:
+            return self.living
+    
+        return self.room

@@ -14,6 +14,7 @@ from domain.devices.fridge import Fridge
 from presentation.icon_manager import IconManager
 from presentation.device_card import DeviceCard
 from presentation.dialogs import Dialogs
+from presentation.users_view import UsersView
 
 
 ctk.set_appearance_mode("dark")
@@ -23,6 +24,7 @@ ctk.set_default_color_theme("blue")
 class Dashboard:
 
     def __init__(self, house_service, device_service, user_service):
+
         self.house_service = house_service
         self.device_service = device_service
         self.user_service = user_service
@@ -30,6 +32,7 @@ class Dashboard:
         self.icons = IconManager()
 
         self.app = ctk.CTk()
+
         self.dialogs = Dialogs(
             parent=self.app,
             house_service=self.house_service,
@@ -40,7 +43,16 @@ class Dashboard:
         self.app.geometry("1200x750")
         self.app.minsize(1000, 650)
 
+        # Creates main_area
         self.create_layout()
+
+        # main_area now exists
+        self.users_view = UsersView(
+            parent=self.main_area,
+            user_service=self.user_service,
+            user_icon=self.icons.user,
+            on_change=self.show_users
+        )
 
         self.app.mainloop()
 
@@ -146,97 +158,9 @@ class Dashboard:
         )
 
     def show_users(self):
+        self.clear_main_area()
+        self.users_view.show()
 
-        self.content.destroy()
-
-        self.content = ctk.CTkScrollableFrame(
-            self.main_area
-        )
-
-        self.content.pack(
-            fill="both",
-            expand=True,
-            padx=25,
-            pady=10
-        )
-
-        self.create_users_content()
-
-    def create_users_content(self):
-
-        header = ctk.CTkFrame(
-            self.content,
-            fg_color="transparent"
-        )
-        header.pack(fill="x", padx=10, pady=(10, 15))
-
-        title = ctk.CTkLabel(
-            header,
-            text="Users",
-            font=ctk.CTkFont(size=24, weight="bold")
-        )
-        title.pack(side="left")
-
-        add_user_button = ctk.CTkButton(
-            header,
-            text="+  Add User",
-            width=110,
-            height=30,
-            command=self.show_add_user_dialog
-        )
-        add_user_button.pack(side="right")
-
-        for user in self.house_service.get_users():
-        
-            user_card = ctk.CTkFrame(
-                self.content,
-                corner_radius=10
-            )
-            user_card.pack(
-                fill="x",
-                padx=5,
-                pady=6
-            )
-
-            user_name = ctk.CTkLabel(
-                user_card,
-                text=user.name,
-                image=self.icons.user,
-                compound="left",
-                font=ctk.CTkFont(
-                    size=17,
-                    weight="bold"
-                )
-            )
-
-            user_name.pack(
-                side="left",
-                padx=20,
-                pady=15
-            )
-
-            role = ctk.CTkLabel(
-                user_card,
-                text=user.role
-            )
-            role.pack(
-                side="left",
-                padx=10
-            )
-
-            remove_button = ctk.CTkButton(
-                user_card,
-                text="Remove",
-                width=75,
-                height=30,
-                fg_color="#8B3A3A",
-                hover_color="#A94442",
-                command=lambda u=user: self.remove_user(u)
-            )
-            remove_button.pack(
-                side="right",
-                padx=15
-            )
     
     def show_add_user_dialog(self):
 
@@ -307,22 +231,21 @@ class Dashboard:
             text="Add User",
             command=add_user
         ).pack(pady=20)
-    
+
     def show_settings(self):
-
-        self.content.destroy()
-
+        self.clear_main_area()
+    
         self.content = ctk.CTkScrollableFrame(
             self.main_area
         )
-
+    
         self.content.pack(
             fill="both",
             expand=True,
             padx=25,
             pady=10
         )
-
+    
         self.create_settings_content()
 
     def create_settings_content(self):
@@ -757,12 +680,7 @@ class Dashboard:
                 break
 
         self.refresh_dashboard()
-    
-    def remove_user(self, user):
 
-        self.user_service.remove_user(user)
-
-        self.show_users()
     
     # --------------------------------------------------
     # DEVICE CARD
@@ -801,8 +719,12 @@ class Dashboard:
     # --------------------------------------------------
 
     def show_dashboard(self):
+        self.clear_main_area()
+        self.create_dashboard_content()
 
-        self.refresh_dashboard()
+    def clear_main_area(self):
+        for widget in self.main_area.winfo_children():
+            widget.destroy()
 
     def get_status_color(self, device, status_text):
 

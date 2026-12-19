@@ -9,6 +9,8 @@ from domain.devices.door import Door
 from domain.devices.temperature import TemperatureSensor
 from domain.devices.fridge import Fridge
 
+from presentation.device_status import DeviceStatus
+
 
 class DeviceCard:
 
@@ -87,7 +89,8 @@ class DeviceCard:
             self.device
         )
 
-        status_color = self.get_status_color(
+        status_color = DeviceStatus.get_status_color(
+            self.device,
             status_text
         )
 
@@ -299,7 +302,8 @@ class DeviceCard:
             self.device
         )
 
-        status_color = self.get_status_color(
+        status_color = DeviceStatus.get_status_color(
+            self.device,
             status_text
         )
 
@@ -310,50 +314,6 @@ class DeviceCard:
 
         self.update_buttons()
 
-    def get_status_color(self, status_text):
-
-        if isinstance(self.device, Light):
-
-            if status_text == "ON":
-                return "yellow"
-
-            return "gray"
-
-        if isinstance(self.device, Door):
-
-            if status_text == "OPEN":
-                return "green"
-
-            return "red"
-
-        if isinstance(self.device, Fridge):
-
-            temperature = self.device.temperature
-
-            if status_text.startswith("OFF"):
-                return "gray"
-
-            if temperature <= 6:
-                return "blue"
-
-            if temperature <= 14:
-                return "orange"
-
-            return "red"
-
-        if isinstance(self.device, TemperatureSensor):
-
-            temperature = self.device.get_temperature()
-
-            if temperature <= 15:
-                return "blue"
-
-            if temperature <= 25:
-                return "orange"
-
-            return "red"
-
-        return "gray"
 
     def turn_on(self):
 

@@ -14,6 +14,7 @@ from domain.devices.fridge import Fridge
 from presentation.icon_manager import IconManager
 from presentation.device_card import DeviceCard
 
+
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 

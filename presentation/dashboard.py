@@ -1,15 +1,4 @@
 import customtkinter as ctk
-from domain.interfaces.switchable import Switchable
-from domain.interfaces.openable import Openable
-from domain.interfaces.temperature_controllable import TemperatureControllable
-
-from domain.user import User
-from application.user_service import UserService
-
-from domain.devices.light import Light
-from domain.devices.door import Door
-from domain.devices.temperature import TemperatureSensor
-from domain.devices.fridge import Fridge
 
 from presentation.icon_manager import IconManager
 from presentation.device_card import DeviceCard
@@ -168,76 +157,6 @@ class Dashboard:
         self.clear_main_area()
         self.users_view.show()
 
-    
-    def show_add_user_dialog(self):
-
-        dialog = ctk.CTkToplevel(self.app)
-        dialog.title("Add User")
-        dialog.geometry("350x300")
-        dialog.grab_set()
-
-        ctk.CTkLabel(
-            dialog,
-            text="Add New User",
-            font=ctk.CTkFont(
-                size=20,
-                weight="bold"
-            )
-        ).pack(pady=(20, 15))
-
-        name_entry = ctk.CTkEntry(
-            dialog,
-            placeholder_text="User name"
-        )
-        name_entry.pack(
-            padx=30,
-            pady=10,
-            fill="x"
-        )
-
-        role_entry = ctk.CTkEntry(
-            dialog,
-            placeholder_text="Role"
-        )
-        role_entry.pack(
-            padx=30,
-            pady=10,
-            fill="x"
-        )
-
-        def add_user():
-
-            name = name_entry.get().strip()
-            role = role_entry.get().strip()
-
-            if not name or not role:
-                return
-
-            users = self.user_service.get_users()
-
-            if users:
-                user_id = max(
-                    user.user_id for user in users
-                ) + 1
-            else:
-                user_id = 1
-
-            user = User(
-                user_id,
-                name,
-                role
-            )
-
-            self.user_service.add_user(user)
-
-            dialog.destroy()
-            self.show_users()
-
-        ctk.CTkButton(
-            dialog,
-            text="Add User",
-            command=add_user
-        ).pack(pady=20)
 
     def show_settings(self):
 

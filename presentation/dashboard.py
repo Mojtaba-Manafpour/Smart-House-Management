@@ -1,7 +1,4 @@
 import customtkinter as ctk
-
-import customtkinter as ctk
-
 from domain.interfaces.switchable import Switchable
 from domain.interfaces.openable import Openable
 from domain.interfaces.temperature_controllable import TemperatureControllable
@@ -14,7 +11,7 @@ from domain.devices.door import Door
 from domain.devices.temperature import TemperatureSensor
 from domain.devices.fridge import Fridge
 
-from PIL import Image
+from presentation.icon_manager import IconManager
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -27,66 +24,7 @@ class Dashboard:
         self.device_service = device_service
         self.user_service = user_service
 
-        self.house_icon = ctk.CTkImage(
-            light_image=Image.open("assets/house.png"),
-            size=(30, 30)
-        )
-
-        self.dashboard_icon = ctk.CTkImage(
-            light_image=Image.open("assets/dashboard.png"),
-            size=(24, 24)
-        )
-
-        self.user_icon = ctk.CTkImage(
-            light_image=Image.open("assets/user.png"),
-            size=(24, 24)
-        )
-
-        self.light_icon = ctk.CTkImage(
-            light_image=Image.open("assets/light.png"),
-            size=(40, 40)
-        )
-
-        self.door_icon = ctk.CTkImage(
-            light_image=Image.open("assets/door.png"),
-            size=(40, 40)
-        )
-
-        self.temperature_icon = ctk.CTkImage(
-            light_image=Image.open("assets/temperature.png"),
-            size=(40, 40)
-        )
-
-        self.fridge_icon = ctk.CTkImage(
-            light_image=Image.open("assets/fridge.png"),
-            size=(40, 40)
-        )
-
-        self.default_icon = ctk.CTkImage(
-            light_image=Image.open("assets/default.png"),
-            size=(40, 40)
-        )
-
-        self.living_icon = ctk.CTkImage(
-            light_image=Image.open("assets/living.png"),
-            size=(40, 40)
-        )
-
-        self.kitchen_icon = ctk.CTkImage(
-            light_image=Image.open("assets/kitchen.png"),
-            size=(40, 40)
-        )
-    
-        self.bedroom_icon = ctk.CTkImage(
-            light_image=Image.open("assets/bedroom.png"),
-            size=(40, 40)
-        )
-
-        self.room_icon = ctk.CTkImage(
-            light_image=Image.open("assets/room.png"),
-            size=(40, 40)
-        )
-
+        self.icons = IconManager()
 
         self.app = ctk.CTk()
 
@@ -138,7 +76,7 @@ class Dashboard:
         logo = ctk.CTkLabel(
             self.sidebar,
             text="SMART HOUSE",
-            image=self.house_icon,
+            image=self.icons.house,
             compound="top",
             font=ctk.CTkFont(
                 size=22,
@@ -154,7 +92,7 @@ class Dashboard:
         dashboard_button = ctk.CTkButton(
             self.sidebar,
             text="Dashboard",
-            image=self.dashboard_icon,
+            image=self.icons.dashboard,
             compound="left",
             height=45,
             anchor="w",
@@ -170,7 +108,7 @@ class Dashboard:
         users_button = ctk.CTkButton(
             self.sidebar,
             text="Users",
-            image=self.user_icon,
+            image=self.icons.user,
             compound="left",
             height=45,
             anchor="w",
@@ -186,7 +124,7 @@ class Dashboard:
         settings_button = ctk.CTkButton(
             self.sidebar,
             text="Settings",
-            image=self.default_icon,
+            image=self.icons.default,
             compound="left",
             height=45,
             anchor="w",
@@ -717,13 +655,13 @@ class Dashboard:
             room_name = room.name.lower()
 
             if "bedroom" in room_name:
-                room_icon = self.bedroom_icon
+                room_icon = self.icons.bedroom
             elif "kitchen" in room_name:
-                room_icon = self.kitchen_icon
+                room_icon = self.icons.kitchen
             elif "living room" in room_name:
-                room_icon = self.living_icon
+                room_icon = self.icons.living
             else:
-                room_icon = self.room_icon
+                room_icon = self.icons.room
 
             room_title = ctk.CTkLabel(
                 room_header,
@@ -1075,15 +1013,15 @@ class Dashboard:
 
         # Device icon
         if isinstance(device, Light):
-            icon = self.light_icon
+            icon = self.icons.light
         elif isinstance(device, Door):
-            icon = self.door_icon
+            icon = self.icons.door
         elif isinstance(device, TemperatureSensor):
-            icon = self.temperature_icon
+            icon = self.icons.temperature
         elif isinstance(device, Fridge):
-            icon = self.fridge_icon
+            icon = self.icons.fridge
         else:
-            icon = self.default_icon
+            icon = self.icons.default
     
         icon_label = ctk.CTkLabel(
             card,

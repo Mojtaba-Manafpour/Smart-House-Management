@@ -68,6 +68,20 @@ After refactoring, the dashboard was reduced to around **440 lines** by separati
 
 This made the code much cleaner and easier to manage.
 
+## 🐳 Docker
+
+The project is Dockerized using Python 3.12 and can be successfully built and executed inside a Docker container.
+
+The Docker image includes the required Python packages, CustomTkinter, Pillow, and Tkinter.
+
+### GUI Limitation
+
+The application uses CustomTkinter for its graphical interface. When running inside a Linux Docker container, the GUI cannot be displayed directly because the container does not have access to a display server.
+
+The application therefore successfully runs its core logic and services inside the container, but displaying the desktop GUI requires additional display configuration.
+
+This limitation is related to the graphical environment of the container, not the application itself.
+
 ## 🚀 How to Run
 
 ### Install dependencies
